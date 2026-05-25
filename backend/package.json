@@ -1,0 +1,12 @@
+{
+  "name": "gym-equipment-tracker-backend",
+  "version": "1.0.0",
+  "description": "Backend for gym equipment tracking and reservation system",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test.js"
+  },
+  "dependencies": {}
+}

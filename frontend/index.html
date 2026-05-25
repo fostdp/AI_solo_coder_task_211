@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能健身房管理系统</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1>🏋️ 智能健身房管理系统</h1>
+      <div class="user-info">
+        <select id="userSelector" class="user-select">
+          <option value="">选择用户</option>
+        </select>
+        <button id="scanQRBtn" class="btn btn-primary">📱 扫码</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="equipment">🏠 器械状态</button>
+      <button class="tab-btn" data-tab="workout">📊 运动记录</button>
+      <button class="tab-btn" data-tab="courses">📚 健身课程</button>
+      <button class="tab-btn" data-tab="recommendations">💡 智能推荐</button>
+    </nav>
+
+    <main class="main-content">
+      <div id="tab-equipment" class="tab-content active">
+        <div class="sidebar">
+          <div class="legend">
+            <h3>状态图例</h3>
+            <div class="legend-item">
+              <span class="status-dot available"></span>
+              <span>空闲</span>
+            </div>
+            <div class="legend-item">
+              <span class="status-dot in-use"></span>
+              <span>使用中</span>
+            </div>
+            <div class="legend-item">
+              <span class="status-dot maintenance"></span>
+              <span>维护中</span>
+            </div>
+          </div>
+
+          <div class="stats">
+            <h3>统计信息</h3>
+            <div class="stat-item">
+              <span class="stat-label">总器械数</span>
+              <span id="totalCount" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">空闲</span>
+              <span id="availableCount" class="stat-value available">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">使用中</span>
+              <span id="inUseCount" class="stat-value in-use">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">维护中</span>
+              <span id="maintenanceCount" class="stat-value maintenance">0</span>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <h3>筛选</h3>
+            <div class="floor-selector">
+              <span class="floor-label">楼层：</span>
+              <div class="floor-buttons">
+                <button class="floor-btn active" data-floor="all">全部</button>
+                <button class="floor-btn" data-floor="1">1楼</button>
+                <button class="floor-btn" data-floor="2">2楼</button>
+              </div>
+            </div>
+            <select id="typeFilter" class="filter-select">
+              <option value="all">全部类型</option>
+              <option value="cardio">有氧器械</option>
+              <option value="strength">力量器械</option>
+            </select>
+            <select id="statusFilter" class="filter-select">
+              <option value="all">全部状态</option>
+              <option value="available">空闲</option>
+              <option value="in-use">使用中</option>
+              <option value="maintenance">维护中</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="content-area">
+          <div class="gym-map-container">
+            <h2>场馆地图</h2>
+            <div id="gymMap" class="gym-map">
+              <div class="map-area">
+                <div class="zone cardio-zone">
+                  <span class="zone-label">有氧区</span>
+                </div>
+                <div class="zone strength-zone">
+                  <span class="zone-label">力量区</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="equipment-list-container">
+            <h2>器械列表</h2>
+            <div id="equipmentList" class="equipment-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-workout" class="tab-content">
+        <div class="workout-stats">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">🏃</div>
+              <div class="stat-info">
+                <div class="stat-number" id="totalWorkouts">0</div>
+                <div class="stat-name">运动次数</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">⏱️</div>
+              <div class="stat-info">
+                <div class="stat-number" id="totalDuration">0</div>
+                <div class="stat-name">总时长(分钟)</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🔥</div>
+              <div class="stat-info">
+                <div class="stat-number" id="totalCalories">0</div>
+                <div class="stat-name">消耗卡路里</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">❤️</div>
+              <div class="stat-info">
+                <div class="stat-number" id="avgHeartRate">0</div>
+                <div class="stat-name">平均心率</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-section">
+            <h3>本周运动记录</h3>
+            <div id="weeklyChart" class="chart-container"></div>
+          </div>
+
+          <div class="workout-records">
+            <h3>最近运动记录</h3>
+            <div id="workoutRecordsList" class="records-list"></div>
+          </div>
+
+          <div class="equipment-breakdown">
+            <h3>器械使用分析</h3>
+            <div id="equipmentBreakdown" class="breakdown-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-courses" class="tab-content">
+        <div class="courses-header">
+          <h2>健身课程</h2>
+          <div class="course-filters">
+            <select id="courseTypeFilter" class="filter-select">
+              <option value="all">全部类型</option>
+              <option value="cardio">有氧课程</option>
+              <option value="strength">力量课程</option>
+              <option value="other">其他课程</option>
+            </select>
+          </div>
+        </div>
+        
+        <div id="coursesList" class="courses-grid"></div>
+        
+        <div class="my-courses">
+          <h3>我的课程</h3>
+          <div id="myCoursesList" class="my-courses-list"></div>
+        </div>
+      </div>
+
+      <div id="tab-recommendations" class="tab-content">
+        <div class="recommendations-section">
+          <h2>🏆 最佳锻炼时间建议</h2>
+          <div id="bestTimeRecommendation" class="recommendation-card">
+            <div class="recommendation-icon">⏰</div>
+            <div class="recommendation-content">
+              <h3>最佳锻炼时间</h3>
+              <p id="bestTimeText">加载中...</p>
+            </div>
+          </div>
+
+          <h3>📊 场馆每小时使用率</h3>
+          <div id="hourlyUsageChart" class="chart-container"></div>
+
+          <h3>🔥 热门器械排行</h3>
+          <div id="mostUsedEquipment" class="equipment-ranking"></div>
+
+          <h3>💡 个性化建议</h3>
+          <div id="personalRecommendations" class="recommendations-list"></div>
+        </div>
+      </div>
+    </main>
+
+    <div id="heartRateWidget" class="heart-rate-widget hidden">
+      <div class="hr-header">
+        <span class="hr-icon">❤️</span>
+        <span class="hr-title">心率监测</span>
+        <button class="hr-close" onclick="closeHeartRateWidget()">✕</button>
+      </div>
+      <div class="hr-display">
+        <div class="hr-value" id="currentHeartRate">--</div>
+        <div class="hr-unit">BPM</div>
+      </div>
+      <div class="hr-zone">
+        <span class="zone-label">目标区间:</span>
+        <span id="heartRateZone" class="zone-value">120-160</span>
+      </div>
+      <div class="hr-status" id="heartRateStatus">连接中...</div>
+      <div class="hr-progress">
+        <div class="hr-progress-bar" id="hrProgressBar"></div>
+      </div>
+      <div class="hr-time">
+        <span id="hrElapsed">0:00</span>
+        <span>/</span>
+        <span id="hrTotal">0:00</span>
+      </div>
+    </div>
+
+    <div id="equipmentModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modalTitle">器械详情</h2>
+          <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="modalContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="qrModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>扫码器械</h2>
+          <button class="close-btn" onclick="closeQRModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="qr-scan-area">
+            <p>选择要扫描的器械二维码：</p>
+            <div id="qrOptions" class="qr-options"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="reservationModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>预约器械</h2>
+          <button class="close-btn" onclick="closeReservationModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="reservationForm">
+            <div class="form-group">
+              <label>器械：</label>
+              <span id="reservationEquipmentName"></span>
+            </div>
+            <div class="form-group">
+              <label for="userName">您的姓名：</label>
+              <input type="text" id="userName" required>
+            </div>
+            <div class="form-group">
+              <label for="reserveTime">预约时间：</label>
+              <input type="datetime-local" id="reserveTime" required>
+            </div>
+            <div class="form-group">
+              <label for="duration">预计使用时长（分钟）：</label>
+              <select id="duration" required>
+                <option value="15">15分钟</option>
+                <option value="30" selected>30分钟</option>
+                <option value="45">45分钟</option>
+                <option value="60">60分钟</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">确认预约</button>
+              <button type="button" class="btn btn-secondary" onclick="closeReservationModal()">取消</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="courseModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="courseModalTitle">课程详情</h2>
+          <button class="close-btn" onclick="closeCourseModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="courseModalContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
